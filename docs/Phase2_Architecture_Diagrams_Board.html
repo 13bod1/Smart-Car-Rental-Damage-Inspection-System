@@ -175,33 +175,33 @@ flowchart LR
     <div class="mermaid-wrap">
       <div class="mermaid" id="d-uses">
 flowchart TD
-    subgraph L1 ["LAYER 1 — Presentation &amp; Client"]
-        UI["🖥️ Web Client Interface Module"]
-        ST["🔄 Client State &amp; Form Validation Module"]
+    subgraph L1 ["LAYER 1 — Presentation &amp; Client (apps/web/src/app/**/page.tsx)"]
+        UI["🖥️ Web Client Interface\n(fleet · damage · dashboard · services · compare)"]
+        ST["🔄 Client State &amp; i18n\n(LanguageContext · CheckoutForm)"]
     end
-    subgraph L2 ["LAYER 2 — API Ingress &amp; Gateway Control"]
-        RT["🚦 API Router &amp; Ingress Controller"]
-        AU["🛡️ Auth &amp; Authorization Guard Middleware"]
-        SN["🧹 Input Schema Validator &amp; Sanitizer"]
+    subgraph L2 ["LAYER 2 — API Ingress &amp; Gateway Control [ADR-01, ADR-02]"]
+        RT["🚦 App Router &amp; Edge Ingress"]
+        AU["🛡️ Edge Rate Limiter &amp; Auth Guard\n(apps/web/src/proxy.ts)"]
+        SN["🧹 Zod Schema &amp; XSS Sanitizer\n(src/lib/security.ts · verify-captcha)"]
     end
-    subgraph L3 ["LAYER 3 — Application Service Modules"]
-        US["👤 User &amp; KYC Service"]
-        CS["🚗 Vehicle Catalog &amp; Search Service"]
-        BS["📅 Booking &amp; Contract Service"]
-        DS["🔍 Damage Inspection &amp; AI Service"]
-        FS["💰 Financial Settlement Service"]
-        NS["🔔 Notification Dispatcher Service"]
+    subgraph L3 ["LAYER 3 — Application Service Modules [ADR-03, ADR-05]"]
+        US["👤 User &amp; KYC Service\n(Supabase Auth + /snap)"]
+        CS["🚗 Fleet &amp; Compare Service\n(/fleet · /api/ai/compare)"]
+        BS["📅 Booking Service\n(/api/rentals/book · list · respond)"]
+        DS["🔍 AI Damage Engine\n(/api/ai/damage · services/ai-engine :8001)"]
+        FS["💰 Financial Settlement\n(services/financial-service :8002)"]
+        NS["🔔 Realtime &amp; Map Service\n(Supabase Realtime · /services)"]
     end
-    subgraph L4 ["LAYER 4 — Domain Core &amp; Business Rules"]
-        DM["📦 Core Domain Entities\n(User · Vehicle · Rental · DamageReport)"]
-        SP["⚖️ Deposit Strategy Pattern\n(Full · Partial · Confiscate)"]
-        DC["📐 Damage Zone Cost Calculator"]
+    subgraph L4 ["LAYER 4 — Domain Core &amp; Business Rules [ADR-04]"]
+        DM["📦 Core Entities\n(src/lib/types.ts)"]
+        SP["⚖️ DepositStrategy (GoF)\n(deposit_strategies.py)"]
+        DC["📐 Faster R-CNN Detector\n(damage_detector.py)"]
     end
-    subgraph L5 ["LAYER 5 — Data Access &amp; External Adapters"]
-        RR["🗄️ Persistence Repository\n(CRUD &amp; Transactions)"]
-        OV["📁 Object Storage Adapter\n(Photos &amp; KYC Docs)"]
-        PA["💳 Payment Gateway Client Adapter"]
-        SA["📱 Notification Client Adapter"]
+    subgraph L5 ["LAYER 5 — Data Access &amp; External Adapters [ADR-06, ADR-07]"]
+        RR["🗄️ Supabase + Hybrid BookingsStore\n(lib/supabase/* · bookingsStore.ts)"]
+        OV["📁 Object Storage Vault\n(Supabase Storage + 001..003.sql)"]
+        PA["💳 Paymob &amp; Groq Vision Clients\n(lib/groq.ts · Paymob API)"]
+        SA["📱 Upstash Redis &amp; OSM Client\n(Rate Limits · Geocoding)"]
     end
 
     UI --> ST
@@ -365,7 +365,7 @@ classDiagram
     }
 
     class DepositStrategy {
-        <<interface>>
+        &lt;&lt;interface&gt;&gt;
         +calculate(depositAmount, repairCost, severity)* DepositOutcome
     }
 
